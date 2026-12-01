@@ -117,7 +117,9 @@ async function processOne(st, c) {
         (summaryUrl ? `\n\nקובץ מלא בדרייב: ${summaryUrl}` : '') + `\n\n--- תמליל ---\n${c.transcript}`,
       nextStep: field(text, 'משימות להמשך'), driverSaid: field(text, 'מה הנהג ביקש או דיווח') };
     if (/^אין\.?$/.test(rec.nextStep)) rec.nextStep = '';
-    await callScript('saveSummary', { name: `call-${at}-${mobile}.txt`, month: c.month, text: JSON.stringify(rec) });
+    // ה-CRM קורא את הקובץ דרך חיבור הדרייב, שהופך טקסט ל-Markdown ומשבש JSON. לכן הרשומה נשמרת כ-hex.
+    const hex = Buffer.from(JSON.stringify(rec), 'utf8').toString('hex').replace(/(.{96})/g, '$1\n');
+    await callScript('saveSummary', { name: `call-${at}-${mobile}.txt`, month: c.month, text: `BEDARKO-CALL-V2\n${hex}\nEND\n` });
   }
   Object.assign(c, { status: 'done', error: null, topic, summaryUrl, doneAt: new Date().toISOString() });
 }
