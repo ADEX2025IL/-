@@ -38,7 +38,7 @@ echo '== מודל הסיכום (Ollama + gemma3:4b)'
 command -v ollama >/dev/null || curl -fsSL https://ollama.com/install.sh | sh
 systemctl enable --now ollama >/dev/null 2>&1 || true
 sleep 3
-ollama pull gemma3:4b
+ollama list 2>/dev/null | grep -q '^gemma3:4b' || ollama pull gemma3:4b
 
 echo '== הגדרות'
 if [ ! -f .env ]; then
